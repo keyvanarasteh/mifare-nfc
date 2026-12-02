@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">"MIFARE NFC"</string>
+    <string name="main_activity_title">"MIFARE NFC"</string>
+</resources>

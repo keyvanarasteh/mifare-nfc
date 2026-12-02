@@ -16,6 +16,7 @@ import android.os.Looper
 import android.provider.Settings
 import android.util.Log
 import android.webkit.WebView
+import androidx.appcompat.app.AppCompatActivity
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
 import app.tauri.annotation.TauriPlugin
@@ -103,11 +104,11 @@ class MifareClassicPlugin(private val activity: Activity) : Plugin(activity) {
         enableReaderMode()
     }
 
-    override fun onResume() {
+    override fun onResume(activity: AppCompatActivity) {
         enableReaderMode()
     }
 
-    override fun onPause() {
+    override fun onPause(activity: AppCompatActivity) {
         try { adapter?.disableReaderMode(activity) } catch (_: Exception) {}
     }
 
