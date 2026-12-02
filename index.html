@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <title>MIFARE NFC</title>
+    <script type="module" src="/src/main.ts" defer></script>
+  </head>
+
+  <body>
+    <header class="topbar">
+      <h1>MIFARE NFC</h1>
+      <span id="platform-badge" class="badge">…</span>
+    </header>
+
+    <main>
+      <!-- SCAN -------------------------------------------------------------->
+      <section id="tab-scan" class="tab active">
+        <div class="card" id="status-card"></div>
+
+        <div class="card">
+          <h2>Tag</h2>
+          <div class="row">
+            <button id="scan-btn" class="primary">Scan card</button>
+            <button id="cancel-btn">Cancel</button>
+          </div>
+          <p class="hint" id="scan-hint">Tap a card on the back of the phone. On Android, any tap while the app is open is picked up automatically.</p>
+          <dl id="tag-info" class="kv"></dl>
+        </div>
+      </section>
+
+      <!-- SECTOR ------------------------------------------------------------>
+      <section id="tab-sector" class="tab">
+        <div class="card raw-only">
+          <h2>Read sector</h2>
+          <div class="grid2">
+            <label>Sector <input id="sec-num" type="number" min="0" max="39" value="1" /></label>
+            <label>Key type
+              <select id="sec-keytype"><option>A</option><option>B</option></select>
+            </label>
+          </div>
+          <label>Key <input id="sec-key" class="mono" value="FFFFFFFFFFFF" maxlength="17" /></label>
+          <button id="sec-read" class="primary">Read sector</button>
+          <div id="sec-out"></div>
+        </div>
+
+        <div class="card raw-only">
+          <h2>Write block</h2>
+          <div class="grid2">
+            <label>Block <input id="wb-num" type="number" min="1" max="255" value="4" /></label>
+            <label>Key type
+              <select id="wb-keytype"><option>A</option><option>B</option></select>
+            </label>
+          </div>
+          <label>Key <input id="wb-key" class="mono" value="FFFFFFFFFFFF" maxlength="17" /></label>
+          <label>Data (16 bytes / 32 hex)
+            <input id="wb-data" class="mono" placeholder="00112233445566778899AABBCCDDEEFF" maxlength="47" />
+          </label>
+          <div class="row small">
+            <button id="wb-text">From text…</button>
+            <button id="wb-zero">Zeros</button>
+            <span id="wb-len" class="hint"></span>
+          </div>
+          <div id="wb-trailer" class="warn hidden">
+            <strong>Sector trailer.</strong> This block holds key A, the access bits and key B.
+            A wrong value can lock the sector forever. The access bits are checked before anything is written.
+            <label class="check"><input type="checkbox" id="wb-allow-trailer" /> I want to write the trailer</label>
+            <label class="check"><input type="checkbox" id="wb-allow-lock" /> Allow access bits that can never be changed again</label>
+            <div id="wb-trailer-decode"></div>
+          </div>
+          <div class="row">
+            <button id="wb-read">Read block</button>
+            <button id="wb-write" class="danger">Write block</button>
+          </div>
+        </div>
+        <div class="card ios-note hidden"></div>
+      </section>
+
+      <!-- DUMP -------------------------------------------------------------->
+      <section id="tab-dump" class="tab">
+        <div class="card raw-only">
+          <h2>Dump card</h2>
+          <p class="hint">Each key is tried as key A and key B on every sector. One key per line. Leave the list empty to use the built-in default keys.</p>
+          <textarea id="dump-keys" class="mono" rows="6"></textarea>
+          <div class="row">
+            <button id="dump-btn" class="primary">Dump</button>
+            <button id="dump-copy">Copy JSON</button>
+            <button id="dump-mfd">Copy hex</button>
+          </div>
+          <div id="dump-out"></div>
+        </div>
+        <div class="card ios-note hidden"></div>
+      </section>
+
+      <!-- VALUE ------------------------------------------------------------->
+      <section id="tab-value" class="tab">
+        <div class="card raw-only">
+          <h2>Value block</h2>
+          <p class="hint">Value blocks store a signed 32-bit counter (for example a balance) with built-in redundancy. The card does increment and decrement itself. The access bits decide which key may do what.</p>
+          <div class="grid2">
+            <label>Block <input id="vb-num" type="number" min="1" max="255" value="5" /></label>
+            <label>Key type
+              <select id="vb-keytype"><option>A</option><option>B</option></select>
+            </label>
+          </div>
+          <label>Key <input id="vb-key" class="mono" value="FFFFFFFFFFFF" maxlength="17" /></label>
+          <button id="vb-read">Read value</button>
+          <div id="vb-out" class="big"></div>
+          <div class="grid2">
+            <label>Amount / value <input id="vb-amount" type="number" value="10" /></label>
+            <label>Transfer to block <input id="vb-transfer" type="number" placeholder="same" /></label>
+          </div>
+          <div class="row">
+            <button id="vb-inc">+ Increment</button>
+            <button id="vb-dec">− Decrement</button>
+            <button id="vb-restore">Restore</button>
+          </div>
+          <button id="vb-write" class="danger">Format block as value = amount</button>
+        </div>
+        <div class="card ios-note hidden"></div>
+      </section>
+
+      <!-- NDEF -------------------------------------------------------------->
+      <section id="tab-ndef" class="tab">
+        <div class="card">
+          <h2>Read NDEF</h2>
+          <button id="ndef-read" class="primary">Read NDEF</button>
+          <div id="ndef-out"></div>
+        </div>
+        <div class="card">
+          <h2>Write NDEF</h2>
+          <div class="grid2">
+            <label>Type
+              <select id="ndef-kind"><option value="text">Text</option><option value="uri">URI</option></select>
+            </label>
+            <label>Language <input id="ndef-lang" value="en" /></label>
+          </div>
+          <label>Value <input id="ndef-value" placeholder="Hello / https://…" /></label>
+          <label class="check android-only"><input type="checkbox" id="ndef-format" /> Format a blank card as NDEF first. This changes the sector trailers to the NDEF keys.</label>
+          <button id="ndef-write" class="danger">Write NDEF</button>
+        </div>
+      </section>
+
+      <!-- TOOLS ------------------------------------------------------------->
+      <section id="tab-tools" class="tab">
+        <div class="card">
+          <h2>Access bits decoder</h2>
+          <label>Access bytes (6–8, optionally the GPB)
+            <input id="ac-in" class="mono" value="FF078069" />
+          </label>
+          <div id="ac-out"></div>
+        </div>
+        <div class="card">
+          <h2>Trailer builder</h2>
+          <label>Key A <input id="tb-ka" class="mono" value="FFFFFFFFFFFF" /></label>
+          <div class="grid2">
+            <label>Block 0 / group 0 <select id="tb-c0" class="cond"></select></label>
+            <label>Block 1 / group 1 <select id="tb-c1" class="cond"></select></label>
+            <label>Block 2 / group 2 <select id="tb-c2" class="cond"></select></label>
+            <label>Trailer <select id="tb-c3" class="cond-t"></select></label>
+          </div>
+          <label>GPB (hex) <input id="tb-gpb" class="mono" value="69" maxlength="2" /></label>
+          <label>Key B <input id="tb-kb" class="mono" value="FFFFFFFFFFFF" /></label>
+          <button id="tb-build">Build</button>
+          <div id="tb-out"></div>
+        </div>
+        <div class="card">
+          <h2>What is and isn't possible</h2>
+          <ul class="limits">
+            <li><b>MIFARE Classic raw sectors:</b> Android only, and only on phones with an NXP NFC controller. Phones with a Broadcom or ST chip can read the UID but fail Crypto-1 authentication.</li>
+            <li><b>iOS:</b> CoreNFC has no Crypto-1 and no raw block commands. iOS can read the UID (when it detects the tag) and read or write NDEF on cards that are already NDEF-formatted.</li>
+            <li><b>EM4100 / 125 kHz:</b> not possible on any phone. Phones have no 125 kHz antenna.</li>
+            <li><b>Card emulation:</b> Android HCE emulates ISO-DEP (Type 4) only. Emulating a MIFARE Classic UID or its sectors needs root or special hardware. iOS doesn't allow it.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <nav class="tabbar">
+      <button data-tab="scan" class="active">Scan</button>
+      <button data-tab="sector">Sector</button>
+      <button data-tab="dump">Dump</button>
+      <button data-tab="value">Value</button>
+      <button data-tab="ndef">NDEF</button>
+      <button data-tab="tools">Tools</button>
+    </nav>
+  </body>
+</html>

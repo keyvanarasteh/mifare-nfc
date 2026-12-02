@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-default-keys"
+description = "Enables the default_keys command without any pre-configured scope."
+commands.allow = ["default_keys"]
+
+[[permission]]
+identifier = "deny-default-keys"
+description = "Denies the default_keys command without any pre-configured scope."
+commands.deny = ["default_keys"]

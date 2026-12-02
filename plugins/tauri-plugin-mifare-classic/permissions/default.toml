@@ -1,0 +1,28 @@
+"$schema" = "schemas/schema.json"
+
+[default]
+description = """
+Read-only access: status, scanning, reading blocks/sectors/NDEF and the pure helpers.
+Writes are opt-in through the `writer` set."""
+permissions = [
+  "allow-status",
+  "allow-open-settings",
+  "allow-scan",
+  "allow-cancel-scan",
+  "allow-read-block",
+  "allow-read-sector",
+  "allow-dump",
+  "allow-read-value",
+  "allow-ndef-read",
+  "allow-decode-access-bits",
+  "allow-decode-trailer",
+  "allow-build-trailer",
+  "allow-default-keys",
+  "allow-register-listener",
+  "allow-remove-listener",
+]
+
+[[set]]
+identifier = "writer"
+description = "Allows writing blocks, value blocks and NDEF messages."
+permissions = ["allow-write-block", "allow-write-value", "allow-value-op", "allow-ndef-write"]

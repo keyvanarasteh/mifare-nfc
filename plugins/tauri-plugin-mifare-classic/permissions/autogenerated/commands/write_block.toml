@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-write-block"
+description = "Enables the write_block command without any pre-configured scope."
+commands.allow = ["write_block"]
+
+[[permission]]
+identifier = "deny-write-block"
+description = "Denies the write_block command without any pre-configured scope."
+commands.deny = ["write_block"]

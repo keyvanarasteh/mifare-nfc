@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-ndef-read"
+description = "Enables the ndef_read command without any pre-configured scope."
+commands.allow = ["ndef_read"]
+
+[[permission]]
+identifier = "deny-ndef-read"
+description = "Denies the ndef_read command without any pre-configured scope."
+commands.deny = ["ndef_read"]
